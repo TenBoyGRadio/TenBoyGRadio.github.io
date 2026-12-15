@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ten Boy G Radio</title>
+<meta name="description" content="Ten Boy G Radio — Tommy G Double G, live 24/7.">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ten Boy G Radio">
+<style>
+  :root{
+    --gold:#d9a441;
+    --gold-bright:#f5d67b;
+    --gold-deep:#9a741f;
+    --gold-muted:#c2a15c;
+    --ink:#000000;
+    --panel:#0a0a0a;
+    --text-dim:#8f8f8f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:var(--ink);
+    color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    overflow-x:hidden;
+  }
+  .app{
+    width:100%;
+    max-width:480px;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background:radial-gradient(120% 60% at 50% 0%, #141414 0%, #000 55%);
+    padding-bottom:calc(18px + env(safe-area-inset-bottom));
+  }
+
+  /* --- Station artwork (top, full width) --- */
+  .artwork-wrap{width:100%;position:relative;flex:0 0 auto;}
+  .artwork{
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:1/1;
+    object-fit:cover;
+  }
+  .artwork-wrap::after{
+    content:"";
+    position:absolute;left:0;right:0;bottom:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold) 25%,var(--gold-bright) 50%,var(--gold) 75%,transparent);
+  }
+
+  /* --- Text block, in the mockup's exact order --- */
+  .station-name{
+    margin-top:22px;
+    font-size:clamp(24px,6.4vw,30px);
+    font-weight:700;
+    letter-spacing:.4px;
+    color:var(--gold);
+    text-align:center;
+    padding:0 20px;
+  }
+  .song-title{
+    margin-top:6px;
+    font-size:clamp(28px,8vw,38px);
+    font-weight:800;
+    line-height:1.15;
+    color:#fff;
+    text-align:center;
+    padding:0 20px;
+    min-height:1.15em;
+  }
+  .artist{
+    margin-top:6px;
+    font-size:clamp(17px,4.8vw,21px);
+    font-weight:600;
+    color:var(--gold);
+    text-align:center;
+    padding:0 20px;
+  }
+  .album{
+    margin-top:5px;
+    font-size:clamp(14px,4vw,17px);
+    color:var(--gold-muted);
+    text-align:center;
+    padding:0 20px;
+  }
+  .status{
+    margin-top:8px;
+    font-size:13px;
+    color:var(--text-dim);
+    text-align:center;
+    min-height:16px;
+    padding:0 20px;
+  }
+  .status.live{color:var(--gold);}
+  .status .dot{
+    display:inline-block;width:7px;height:7px;border-radius:50%;
+    background:#e33;vertical-align:1px;margin-right:5px;
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* --- Play / pause --- */
+  .play-btn{
+    margin-top:20px;
+    width:96px;height:96px;
+    flex:0 0 auto;
+    border-radius:50%;
+    border:2px solid var(--gold-deep);
+    background:radial-gradient(circle at 32% 28%, #ffe9a8 0%, var(--gold-bright) 30%, var(--gold) 58%, var(--gold-deep) 100%);
+    box-shadow:0 8px 28px rgba(217,164,65,.35), inset 0 2px 6px rgba(255,255,255,.55), inset 0 -6px 12px rgba(0,0,0,.35);
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .08s ease;
+  }
+  .play-btn:active{transform:scale(.96);}
+  .play-btn svg{width:40px;height:40px;fill:#111;}
+  .play-btn .icon-pause{display:none;}
+  .play-btn.playing .icon-play{display:none;}
+  .play-btn.playing .icon-pause{display:block;}
+  .play-btn.loading{opacity:.75;}
+
+  /* --- Volume --- */
+  .volume-row{
+    margin-top:26px;
+    width:78%;
+    display:flex;align-items:center;gap:12px;
+  }
+  .volume-row svg{width:22px;height:22px;fill:var(--gold);flex:0 0 auto;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    flex:1;height:4px;border-radius:2px;
+    background:linear-gradient(90deg,var(--gold) var(--vol,80%), #3a3a3a var(--vol,80%));
+    outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:20px;height:20px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 60%, var(--gold-deep));
+    border:1px solid var(--gold-deep);
+    box-shadow:0 2px 6px rgba(0,0,0,.6);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:20px;height:20px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 60%, var(--gold-deep));
+    border:1px solid var(--gold-deep);
+  }
+
+  /* --- Share / Favorite --- */
+  .actions{
+    margin-top:auto;
+    padding-top:30px;
+    width:78%;
+    display:flex;justify-content:space-between;
+  }
+  .action{
+    background:none;border:none;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    color:var(--gold);
+    font-size:15px;font-weight:600;
+    font-family:inherit;
+    padding:6px 10px;
+  }
+  .action svg{width:30px;height:30px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .action.active{color:var(--gold-bright);}
+  .action.active svg{fill:var(--gold);stroke:var(--gold-bright);}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(20px);
+    background:#1c1c1c;color:var(--gold-bright);
+    border:1px solid var(--gold-deep);
+    padding:10px 18px;border-radius:24px;
+    font-size:14px;opacity:0;pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:20;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .footer{
+    margin-top:16px;
+    font-size:11.5px;color:#555;text-align:center;padding:0 20px;
+  }
+  .footer a{color:#777;text-decoration:none;}
+
+  /* --- Money doors entry (one slim button; the player stays clean) --- */
+  .shop-open{
+    margin-top:22px;
+    width:78%;
+    padding:11px 14px;
+    background:transparent;
+    border:1px solid var(--gold-deep);
+    border-radius:26px;
+    color:var(--gold);
+    font-family:inherit;
+    font-size:15px;font-weight:700;letter-spacing:.3px;
+    cursor:pointer;
+    flex:0 0 auto;
+  }
+  .shop-open:active{background:rgba(217,164,65,.12);}
+
+  /* --- Shop screen (full-screen overlay; music keeps playing) --- */
+  .shop{
+    position:fixed;inset:0;z-index:30;
+    background:radial-gradient(120% 60% at 50% 0%, #141414 0%, #000 55%);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .shop[hidden]{display:none;}
+  .shop-inner{max-width:440px;margin:0 auto;}
+  .shop-back{
+    background:none;border:none;cursor:pointer;
+    color:var(--gold);font-family:inherit;
+    font-size:16px;font-weight:700;
+    padding:8px 4px;
+  }
+  .shop-title{
+    margin-top:6px;text-align:center;
+    font-size:24px;font-weight:800;color:var(--gold);letter-spacing:.3px;
+  }
+  .shop-sub{
+    margin-top:4px;text-align:center;
+    font-size:13.5px;color:var(--text-dim);
+  }
+  .shop-group{
+    margin:26px 2px 10px;
+    font-size:12.5px;font-weight:700;letter-spacing:2px;color:var(--gold-muted);
+  }
+  .offer{
+    background:#0d0d0d;
+    border:1px solid #3a2f10;
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:12px;
+  }
+  .offer h3{font-size:17.5px;color:#fff;font-weight:700;}
+  .offer .price{margin-top:3px;font-size:19px;font-weight:800;color:var(--gold);}
+  .offer .price small{font-size:13px;font-weight:600;color:var(--gold-muted);}
+  .offer p{margin-top:7px;font-size:13.5px;line-height:1.45;color:#bdbdbd;}
+  .offer a.get{
+    display:block;margin-top:12px;
+    text-align:center;text-decoration:none;
+    padding:11px 14px;border-radius:24px;
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));
+    color:#111;font-weight:800;font-size:15px;
+  }
+</style>
+</head>
+<body>
+  <main class="app">
+    <div class="artwork-wrap">
+      <img class="artwork" src="station-art.jpg" alt="Ten Boy G Radio — Tommy G Double G" width="1024" height="1024">
+    </div>
+
+    <div class="station-name">Ten Boy G Radio</div>
+    <div class="song-title" id="songTitle">Ten Boy G Radio</div>
+    <div class="artist">Tommy G Double G</div>
+    <div class="album" id="albumLine">Album &bull; Ten Boy</div>
+    <div class="status" id="statusLine">Tap play to listen live</div>
+
+    <button class="play-btn" id="playBtn" aria-label="Play Ten Boy G Radio">
+      <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+
+    <div class="volume-row">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.8a4.5 4.5 0 010 6.4" fill="none" stroke="#d9a441" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16.5 8a6.5 6.5 0 010 8M19 5.5a10 10 0 010 13" fill="none" stroke="#d9a441" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+
+    <button class="shop-open" id="shopOpen">Premium &bull; Shop &bull; Advertise</button>
+
+    <div class="actions">
+      <button class="action" id="shareBtn" aria-label="Share Ten Boy G Radio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 20v-7"/></svg>
+        <span>Share</span>
+      </button>
+      <button class="action" id="favBtn" aria-label="Favorite Ten Boy G Radio" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.6 3 6.9 5.1 5 7.5 5c1.7 0 3.4.9 4.5 2.4C13.1 5.9 14.8 5 16.5 5 18.9 5 21 6.9 21 9.6c0 4-3.4 7.4-9 11.1z"/></svg>
+        <span>Favorite</span>
+      </button>
+    </div>
+
+    <div class="footer">Ten Boy G Radio &bull; Tommy G Double G &bull; <a href="mailto:dgtommyg10@gmail.com">dgtommyg10@gmail.com</a></div>
+  </main>
+
+  <!-- ===== Premium • Shop • Advertise ===== -->
+  <section class="shop" id="shop" hidden aria-label="Premium, shop and advertise">
+    <div class="shop-inner">
+      <button class="shop-back" id="shopBack">&larr; Back to the radio</button>
+      <div class="shop-title">Premium &bull; Shop &bull; Advertise</div>
+      <div class="shop-sub">Ten Boy G Radio &bull; Tommy G Double G</div>
+
+      <div class="shop-group">PREMIUM</div>
+      <div class="offer">
+        <h3>Premium Membership</h3>
+        <div class="price">$4.99 <small>/ month</small></div>
+        <p>Ten Boy G Radio Premium Membership, billed monthly through Payhip.</p>
+        <a class="get" href="https://payhip.com/b/VGr0q" target="_blank" rel="noopener">Get Premium</a>
+      </div>
+
+      <div class="shop-group">SHOP</div>
+      <div class="offer">
+        <h3>&ldquo;Ten Boy&rdquo; &mdash; the album (download)</h3>
+        <div class="price">$9.99</div>
+        <p>The full &ldquo;Ten Boy&rdquo; album by Tommy G Double G, delivered as a download through Payhip.</p>
+        <a class="get" href="https://payhip.com/b/6pAqN" target="_blank" rel="noopener">Buy the Album</a>
+      </div>
+
+      <div class="shop-group">ADVERTISE</div>
+      <div class="offer">
+        <h3>Radio Spots</h3>
+        <div class="price">30s &mdash; $50 <small>/ month</small> &nbsp;&bull;&nbsp; 60s &mdash; $90 <small>/ month</small></div>
+        <p>Put your spot in the Ten Boy G Radio rotation. Spot and sponsorship bookings are handled through the station site.</p>
+        <a class="get" href="https://TenBoyGRadio.github.io/" target="_blank" rel="noopener">See Advertising Offers</a>
+      </div>
+      <div class="offer">
+        <h3>Sponsorships</h3>
+        <div class="price">Channel &mdash; $150 <small>/ month</small> &nbsp;&bull;&nbsp; Presenting &mdash; $300 <small>/ month</small></div>
+        <p>Sponsor Ten Boy G Radio at the Channel or Presenting level. Sponsorships are handled through the station site.</p>
+        <a class="get" href="https://TenBoyGRadio.github.io/" target="_blank" rel="noopener">See Sponsorship Offers</a>
+      </div>
+
+      <div class="shop-group">GET ON THE RADIO</div>
+      <div class="offer">
+        <h3>Music Submissions</h3>
+        <div class="price">$20 <small>/ song</small></div>
+        <p>Submit one song for airplay consideration. You get a decision within 7 days of your song arriving at dgtommyg10@gmail.com. If approved, your song runs in rotation for 30 days. Airplay is not guaranteed, and the submission fee is non-refundable.</p>
+        <a class="get" href="https://payhip.com/b/ugpUO" target="_blank" rel="noopener">Submit a Song</a>
+      </div>
+      <div class="offer">
+        <h3>DJ / Host Applications</h3>
+        <div class="price">$10</div>
+        <p>Apply to DJ or host on Ten Boy G Radio. You get an answer within 7 days. A slot is not guaranteed, and the application fee is non-refundable.</p>
+        <a class="get" href="https://payhip.com/b/7VrP0" target="_blank" rel="noopener">Apply Now</a>
+      </div>
+
+      <div class="footer">Questions: <a href="mailto:dgtommyg10@gmail.com">dgtommyg10@gmail.com</a></div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <audio id="player" preload="none"></audio>
+
+<script>
+(function(){
+  "use strict";
+
+  var STREAM_URL = "https://eu8.fastcast4u.com/proxy/tommygdoubleg/stream";
+  var STATS_URL  = "https://eu8.fastcast4u.com/proxy/tommygdoubleg/stats?sid=1&json=1";
+  var SHARE_URL  = "https://TenBoyGRadio.github.io/";
+  var ARTWORK = [
+    { src: "icons/art-256.png", sizes: "256x256", type: "image/png" },
+    { src: "icons/art-384.png", sizes: "384x384", type: "image/png" },
+    { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }
+  ];
+
+  var audio     = document.getElementById("player");
+  var playBtn   = document.getElementById("playBtn");
+  var songTitle = document.getElementById("songTitle");
+  var albumLine = document.getElementById("albumLine");
+  var statusEl  = document.getElementById("statusLine");
+  var volumeEl  = document.getElementById("volume");
+  var shareBtn  = document.getElementById("shareBtn");
+  var favBtn    = document.getElementById("favBtn");
+  var toastEl   = document.getElementById("toast");
+
+  var wantPlay = false;
+  var nowPlaying = null;   // { song, album }
+  var npTimer = null, npSeq = 0;
+  var toastTimer = null;
+
+  /* ---------- helpers ---------- */
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2400);
+  }
+  function setStatus(msg, live){
+    statusEl.innerHTML = live ? '<span class="dot"></span>' + msg : msg;
+    statusEl.classList.toggle("live", !!live);
+  }
+
+  /* ---------- now playing (JSONP — the stats feed sends no CORS header,
+       so a script-tag read is the working route; same approach as the
+       live radio website) ---------- */
+  function parseSongTitle(raw){
+    var s = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!s) return null;
+    s = s.replace(/\.(mp3|m4a|aac|ogg|wav|flac)$/i, "").trim();
+    if (s.indexOf(" ") === -1 && s.indexOf("_") !== -1) s = s.replace(/_/g, " ").trim();
+    if (!s) return null;
+    var parts = s.split(/\s+-\s+/);
+    var song = "", album = "";
+    if (parts.length >= 3) {
+      album = parts.slice(1, parts.length - 1).join(" - ").trim();
+      song  = parts[parts.length - 1].trim();
+    } else if (parts.length === 2) {
+      song = parts[1].trim();
+    } else {
+      song = parts[0].trim();
+    }
+    if (!song) return null;
+    if (!album) album = "Ten Boy";
+    return { song: song, album: album };
+  }
+
+  function applyNowPlaying(np){
+    if (!np) return;
+    var changed = !nowPlaying || nowPlaying.song !== np.song;
+    nowPlaying = np;
+    songTitle.textContent = np.song;
+    albumLine.textContent = "Album \u2022 " + np.album;
+    if (changed) updateMediaSession();
+  }
+
+  function pollNowPlaying(){
+    var cb = "__tbgAppNp" + (++npSeq);
+    var script = document.createElement("script");
+    var done = false;
+    function cleanup(){
+      if (done) return; done = true;
+      try { delete window[cb]; } catch(e){ window[cb] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cb] = function(data){
+      cleanup();
+      if (data && data.songtitle) {
+        var np = parseSongTitle(data.songtitle);
+        if (np) applyNowPlaying(np);
+      }
+    };
+    script.onerror = cleanup;   // feed unreachable: keep last known title
+    script.src = STATS_URL + "&callback=" + cb + "&_=" + Date.now();
+    document.head.appendChild(script);
+    setTimeout(cleanup, 12000);
+  }
+
+  function startPolling(){
+    stopPolling();
+    pollNowPlaying();
+    npTimer = setInterval(function(){
+      if (!document.hidden) pollNowPlaying();
+    }, 15000);
+  }
+  function stopPolling(){
+    if (npTimer){ clearInterval(npTimer); npTimer = null; }
+  }
+
+  /* ---------- Media Session (lock screen / car display) ---------- */
+  function updateMediaSession(){
+    if (!("mediaSession" in navigator)) return;
+    try {
+      var title = nowPlaying ? nowPlaying.song : "Ten Boy G Radio";
+      var album = nowPlaying ? nowPlaying.album : "Ten Boy";
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title,
+        artist: "Ten Boy G Radio \u2014 Tommy G Double G",
+        album: album,
+        artwork: ARTWORK
+      });
+      navigator.mediaSession.setActionHandler("play",  function(){ play(); });
+      navigator.mediaSession.setActionHandler("pause", function(){ pause(); });
+    } catch(e){ /* metadata optional */ }
+  }
+
+  /* ---------- playback ---------- */
+  function play(){
+    wantPlay = true;
+    playBtn.classList.add("loading");
+    setStatus("Connecting\u2026", false);
+    audio.src = STREAM_URL + "?_=" + Date.now();  // fresh connection to the live edge
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function(){
+        if (!wantPlay) return;
+        wantPlay = false;
+        playBtn.classList.remove("loading", "playing");
+        setStatus("That stream didn\u2019t answer \u2014 tap play to try again", false);
+      });
+    }
+  }
+  function pause(){
+    wantPlay = false;
+    audio.pause();
+    audio.removeAttribute("src");   // drop the live connection fully
+    audio.load();
+    playBtn.classList.remove("playing", "loading");
+    setStatus("Tap play to listen live", false);
+  }
+  playBtn.addEventListener("click", function(){
+    if (wantPlay) pause(); else play();
+  });
+
+  audio.addEventListener("playing", function(){
+    playBtn.classList.remove("loading");
+    playBtn.classList.add("playing");
+    setStatus("LIVE \u2014 on air now", true);
+    updateMediaSession();
+  });
+  audio.addEventListener("waiting", function(){
+    if (wantPlay) setStatus("Buffering\u2026", false);
+  });
+  audio.addEventListener("error", function(){
+    if (!wantPlay) return;
+    wantPlay = false;
+    playBtn.classList.remove("playing", "loading");
+    setStatus("Signal lost \u2014 tap play to retry", false);
+  });
+
+  /* ---------- volume ---------- */
+  function applyVolume(){
+    var v = Number(volumeEl.value);
+    audio.volume = v / 100;
+    volumeEl.style.setProperty("--vol", v + "%");
+    try { localStorage.setItem("tbg-volume", String(v)); } catch(e){}
+  }
+  volumeEl.addEventListener("input", applyVolume);
+  try {
+    var savedVol = localStorage.getItem("tbg-volume");
+    if (savedVol !== null) volumeEl.value = savedVol;
+  } catch(e){}
+  applyVolume();
+
+  /* ---------- favorite (stored locally) ---------- */
+  var isFav = false;
+  try { isFav = localStorage.getItem("tbg-favorite") === "1"; } catch(e){}
+  function renderFav(){
+    favBtn.classList.toggle("active", isFav);
+    favBtn.setAttribute("aria-pressed", isFav ? "true" : "false");
+  }
+  favBtn.addEventListener("click", function(){
+    isFav = !isFav;
+    try { localStorage.setItem("tbg-favorite", isFav ? "1" : "0"); } catch(e){}
+    renderFav();
+    toast(isFav ? "Saved as your favorite station" : "Removed from favorites");
+  });
+  renderFav();
+
+  /* ---------- share ---------- */
+  shareBtn.addEventListener("click", function(){
+    var data = {
+      title: "Ten Boy G Radio",
+      text: "Ten Boy G Radio \u2014 Tommy G Double G, live 24/7",
+      url: SHARE_URL
+    };
+    if (navigator.share) {
+      navigator.share(data).catch(function(){ /* user closed the sheet */ });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(SHARE_URL).then(
+        function(){ toast("Link copied \u2014 paste it anywhere"); },
+        function(){ toast(SHARE_URL); }
+      );
+    } else {
+      toast(SHARE_URL);
+    }
+  });
+
+  /* ---------- shop screen (Premium • Shop • Advertise) ---------- */
+  var shopEl = document.getElementById("shop");
+  document.getElementById("shopOpen").addEventListener("click", function(){
+    shopEl.hidden = false;
+    shopEl.scrollTop = 0;
+  });
+  document.getElementById("shopBack").addEventListener("click", function(){
+    shopEl.hidden = true;
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") shopEl.hidden = true;
+  });
+
+  /* ---------- service worker (app shell only; stream + stats always live) ---------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){ /* offline shell optional */ });
+    });
+  }
+
+  /* ---------- go ---------- */
+  updateMediaSession();
+  startPolling();  // show the current song even before the first tap on play
+})();
+</script>
+</body>
+</html>
